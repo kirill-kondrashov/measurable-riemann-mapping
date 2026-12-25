@@ -25,6 +25,8 @@ lake exe cache get
 lake build
 ```
 
+CI (`.github/workflows/build.yml`) does the same on every push to `main` and every pull request.
+
 ## What was changed
 
 Only proofs, with these exceptions:

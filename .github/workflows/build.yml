@@ -1,0 +1,41 @@
+name: Build
+
+# Compiles the port from nothing with the ready Mathlib. `AxiomCheck.lean` is a default target:
+# the build fails if a main theorem depends on an axiom that is not standard.
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Get the compiled Mathlib
+        run: lake exe cache get
+
+      # About 1900 warnings, most of them deprecated names, are not shown.
+      - name: Build
+        run: lake build --log-level=error
+
+      - name: Free space
+        if: always()
+        run: df -h /
